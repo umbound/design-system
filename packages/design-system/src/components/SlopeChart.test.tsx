@@ -7,6 +7,15 @@ const ends = { label: 'Services', fromLabel: '2025', toLabel: '2026' };
 const readout = (container: HTMLElement) => container.querySelector('[data-part=readout]')!.textContent;
 
 describe('SlopeChart', () => {
+  it('stays left to right, and keeps each name and signed number apart from the words of the sentence', () => {
+    const { container } = render(<div dir="rtl"><SlopeChart {...ends} rows={[{ label: 'Go', from: 9, to: 14 }, { label: 'Ruby', from: 26, to: 11 }]} /></div>);
+    expect(container.querySelector<HTMLElement>('[data-slot]')!.dir).toBe('ltr');
+    const line = container.querySelector<HTMLElement>('[data-part=readout]')!;
+    expect(line.dir).toBe('auto');
+    expect([...line.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Ruby', '2025', '2026', '−15']);
+    // An Arabic name in the same text as its number would put the number on its far side.
+    expect(container.querySelector('[data-emphasis] tspan[class*="unicode-bidi:isolate"]')?.textContent).toBe('Ruby');
+  });
   it('reads out both numbers, and picks the one that changed the most', () => {
     const { container } = render(<SlopeChart {...ends} rows={[{ label: 'Go', from: 9, to: 14 }, { label: 'Ruby', from: 26, to: 11 }]} />);
     screen.getByRole('grid', { name: 'Services', description: '2 rows. Changed the most: Ruby: 2025 26, 2026 11 (−15)' });
